@@ -1,6 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chez Tantie Adjoua</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
@@ -63,7 +66,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .btn-danger{background:var(--danger);color:var(--on-danger)}
 .btn-sm{min-height:36px;padding:0 12px;font-size:.9rem}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-input[type=text],input[type=number],textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+input[type=text],input[type=number],input[type=password],textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
 textarea{min-height:92px;resize:vertical}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0}
 .lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
@@ -186,7 +189,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0}
   .arow .acts{grid-column:1/-1;justify-content:flex-start}
   .hero .wrap{padding-block:40px 32px}
 }
+
+[hidden]{display:none!important}
+img{max-width:100%}
 </style>
+</head>
+<body>
+
 
 <div id="accueil"></div>
 <header class="top">
@@ -296,10 +305,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0}
         <h1 class="adm-title">Administration du menu</h1>
         <p class="muted">Ajoutez, modifiez ou retirez des plats. Les changements s’affichent tout de suite sur le site.</p>
       </div>
-      <a class="btn btn-ghost btn-sm" href="#accueil">Retour au site</a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-ghost btn-sm" href="#accueil">Retour au site</a><button class="btn btn-ghost btn-sm" type="button" id="logout">Se déconnecter</button></div>
     </div>
 
-    <div class="panel" id="gate" hidden><p id="gate-text" style="margin:0"></p></div>
+    <div class="panel" id="gate" hidden>
+      <p id="gate-text" style="margin:0"></p>
+      <form id="login-form" style="margin-top:16px;display:grid;gap:12px;max-width:360px" hidden>
+        <label><span class="lbl">Mot de passe administrateur</span><input type="password" id="login-pw" autocomplete="current-password"></label>
+        <p class="err" id="login-err" role="alert" hidden></p>
+        <button class="btn btn-green" type="submit">Se connecter</button>
+      </form>
+    </div>
 
     <div id="adm-body" hidden>
       <form class="panel" id="dish-form" novalidate>
@@ -364,10 +380,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0}
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chez Tantie Adjoua, Abidjan</span>
-    <span class="muted">Cuisine ivoirienne au feu de bois</span>
+    <span class="muted">Cuisine ivoirienne au feu de bois · <a href="#admin">Administration</a></span>
   </div>
 </footer>
 
+<script src="/shim.js"></script>
 <script>
 (function(){
 'use strict';
@@ -402,7 +419,7 @@ var DEFAULTS = RAW.map(function(r, i){
 });
 
 /* ---------- État ---------- */
-var dishes = DEFAULTS.slice();
+var dishes = [];
 var source = 'default';          // 'default' = carte publiée avec la page, 'live' = base de données
 var db = null, isAdmin = false, ready = false;
 var editingId = null, pendingDelete = null;
@@ -420,7 +437,7 @@ function h(tag, props){
     else e.setAttribute(k, v);
   }
   (function add(list){
-    for (i = 0; i < list.length; i++){
+    for (var i = 0; i < list.length; i++){
       var c = list[i];
       if (c == null || c === false) continue;
       if (Array.isArray(c)) add(c);
@@ -629,7 +646,7 @@ function saveSetting(patch){
 function wirePhotoUI(){
   var can = !!assets;
   ['#f-photo-pick', '#p-hero-pick', '#p-story-pick'].forEach(function(s){ $(s).disabled = !can; });
-  var note = can ? '' : 'L’ajout de photos n’est pas disponible avec ce compte.';
+  var note = can ? '' : 'Connectez-vous pour ajouter des photos.';
   $('#p-note').textContent = note;
   $('#f-photo-note').textContent = can ? 'Sans photo, une illustration est affichée.' : note;
   pick('#f-photo-pick', '#f-photo-file', 1200, function(id){ setFormImage(id); return 'Photo ajoutée. Enregistrez le plat pour la publier.'; });
@@ -717,7 +734,7 @@ function renderPublic(){
   chips.replaceChildren(); root.replaceChildren();
   if (!cats.length){
     chips.hidden = true;
-    root.append(h('p', { class: 'empty' }, 'Le menu est en cours de mise à jour. Revenez bientôt ou appelez-nous.'));
+    root.append(h('p', { class: 'empty' }, source === 'live' ? 'Le menu est en cours de mise à jour. Revenez bientôt ou appelez-nous.' : 'Chargement du menu…'));
     return;
   }
   chips.hidden = false;
@@ -739,7 +756,7 @@ function setMsg(text, bad){
 }
 function errText(e){
   var c = e && e.code;
-  if (c === 'invalid_argument') return 'Modification refusée. Votre compte ne peut pas modifier le menu.';
+  if (c === 'invalid_argument') return 'Modification refusée. Reconnectez-vous pour modifier le menu.';
   if (c === 'quota_exceeded') return 'Limite atteinte. Supprimez des plats avant d’en ajouter.';
   if (c === 'resource_exhausted') return 'Trop de modifications à la suite. Attendez quelques secondes.';
   return 'L’enregistrement a échoué. Réessayez.';
@@ -880,8 +897,9 @@ function renderGate(){
   var msg = null;
   if (!ready) msg = 'Chargement…';
   else if (!db) msg = 'La modification du menu n’est pas disponible dans cette vue. Ouvrez le site depuis le lien partagé, connecté à votre compte.';
-  else if (!isAdmin) msg = 'Cet espace est réservé à l’administrateur du site.';
+  else if (!isAdmin) msg = 'Connectez-vous pour modifier le menu.';
   gate.hidden = !msg; body.hidden = !!msg;
+  $('#login-form').hidden = !(ready && db && !isAdmin);
   if (msg) txt.textContent = msg; else renderAdminList();
 }
 var VIEWS = ['accueil', 'carte', 'histoire', 'infos', 'admin'];
@@ -962,4 +980,5 @@ function syncNote(show){
 })();
 </script>
 
-</body></html>
+</body>
+</html>
