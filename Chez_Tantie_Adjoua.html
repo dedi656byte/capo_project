@@ -1,0 +1,965 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chez Tantie Adjoua</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+/* Layout: sticky nav, deep-green hero with an oversized name and a zigzag pagne band, "à la une" trio, la carte (category rail + dotted-leader rows), histoire, infos. Admin is a second view on #admin. */
+:root{
+  --bg:#F6F8F3; --surface:#FFFFFF; --fg:#13241B; --muted:#56655C; --line:#D8DFD5;
+  --green:#0B6B3F; --on-green:#FFFFFF;
+  --hero:#0A3D27; --hero-fg:#F3F6EC; --live:#5BE08F;
+  --orange:#E8650F; --on-orange:#1E0B00; --accent-text:#A8480A;
+  --danger:#B3261E; --on-danger:#FFFFFF;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --text:"DM Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1612; --surface:#14211B; --fg:#EDF2E9; --muted:#9DB0A4; --line:#26372D;
+    --green:#3CBF80; --on-green:#06130C;
+    --hero:#0F3523; --hero-fg:#F3F6EC;
+    --orange:#FF8A3D; --on-orange:#1E0B00; --accent-text:#FF9A55;
+    --danger:#FF8A80; --on-danger:#2B0907;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1612; --surface:#14211B; --fg:#EDF2E9; --muted:#9DB0A4; --line:#26372D;
+  --green:#3CBF80; --on-green:#06130C;
+  --hero:#0F3523; --hero-fg:#F3F6EC;
+  --orange:#FF8A3D; --on-orange:#1E0B00; --accent-text:#FF9A55;
+  --danger:#FF8A80; --on-danger:#2B0907;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font:400 1rem/1.55 var(--text);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-block:10px}
+.brand{font:800 1.3rem/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+.nav{display:flex;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:500;white-space:nowrap}
+.nav a:hover{background:var(--line)}
+
+/* Buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid transparent;font:600 1rem var(--text);cursor:pointer;text-decoration:none;background:transparent;color:inherit}
+.btn-orange{background:var(--orange);color:var(--on-orange)}
+.btn-green{background:var(--green);color:var(--on-green)}
+.btn-ghost{border-color:currentColor}
+.btn-danger{background:var(--danger);color:var(--on-danger)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:.9rem}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+input[type=text],input[type=number],textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{min-height:92px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0}
+.lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:var(--hero);color:var(--hero-fg)}
+.hero-art,.hero-shade{position:absolute;inset:0}
+.hero-art>svg,.hero-art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:right center}
+.hero-shade{background:linear-gradient(90deg,var(--hero) 0%,var(--hero) 52%,transparent 92%)}
+.hero .wrap{position:relative;z-index:2}
+.hero .wrap{padding-block:56px 44px}
+.hero h1{font:800 clamp(3.1rem,12vw,9.5rem)/.9 var(--display);letter-spacing:-.03em;text-transform:uppercase}
+.hero .lead{font-size:clamp(1.1rem,2.2vw,1.45rem);max-width:30ch;margin:28px 0 0}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:32px}
+.status{display:inline-flex;align-items:center;gap:10px;margin:0;font-weight:500}
+.status .dot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex:none}
+.status.open .dot{background:var(--live)}
+.pagne{position:relative;z-index:2;height:36px;background-color:var(--green);
+  background-image:
+    linear-gradient(135deg,var(--orange) 25%,transparent 25%),
+    linear-gradient(225deg,var(--orange) 25%,transparent 25%),
+    linear-gradient(315deg,var(--orange) 25%,transparent 25%),
+    linear-gradient(45deg,var(--orange) 25%,transparent 25%);
+  background-size:36px 36px;background-position:-18px 0,-18px 0,0 0,0 0}
+
+/* Sections */
+.sec{padding-block:72px}
+.sec.alt{background:var(--surface);border-top:1px solid var(--line)}
+.sec h1,.sec h2{font:700 clamp(2rem,5vw,3.2rem)/1 var(--display);letter-spacing:-.02em;margin-bottom:28px}
+.sec.page{min-height:70vh}
+.tile{display:block;text-decoration:none}
+.tile:hover h3{color:var(--accent-text)}
+.nav a[aria-current=page]{background:var(--fg);color:var(--bg)}
+.sub{margin:-12px 0 24px;color:var(--muted)}
+.note{margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px 32px}
+.feat-item{border-top:3px solid var(--fg);padding-top:16px;min-width:0}
+.feat-item .cat-name{margin:0 0 6px;font-size:.9rem;color:var(--muted)}
+.feat-item h3{font:700 1.65rem/1.1 var(--display);letter-spacing:-.01em}
+.feat-item p{margin:10px 0 0;color:var(--muted)}
+.feat-item .price{display:block;margin-top:14px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums}
+
+.chips{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,56px));z-index:10;display:flex;gap:8px;overflow-x:auto;padding-block:10px;margin-bottom:8px;background:var(--bg);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--fg);font:600 .95rem var(--text);cursor:pointer}
+.chip:hover{border-color:var(--fg)}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cat{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 48px;padding-block:32px;border-top:1px solid var(--line);scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hh,56px) + 64px)}
+.cat h3{font:700 1.6rem/1.1 var(--display);letter-spacing:-.01em}
+.dish{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start;padding-block:14px;min-width:0}
+.dish-body{min-width:0}
+.dish-head{display:flex;align-items:baseline;gap:12px}
+.dish-name{font-weight:600;min-width:0}
+.leader{flex:1;min-width:16px;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dish p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.pill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:.8rem;font-weight:600;color:var(--muted);vertical-align:2px}
+.dish.off .dish-name{color:var(--muted);text-decoration:line-through}
+.empty{padding:32px 0;color:var(--muted);max-width:52ch}
+
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 56px;align-items:start}
+.statement{margin:0;font:600 clamp(1.5rem,3vw,2.1rem)/1.2 var(--display);letter-spacing:-.01em}
+.prose p{margin:0 0 1em;max-width:58ch}
+
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:40px}
+.info h3{font:700 1.3rem/1.1 var(--display);margin-bottom:14px}
+.info p{margin:0 0 12px}
+.hours div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hours .today{font-weight:700;color:var(--accent-text)}
+.tel{font:700 1.4rem/1.2 var(--display)}
+.foot{padding-block:28px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+
+/* Admin */
+.adm{padding-block:40px 96px}
+.adm-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px}
+.adm-title{font:700 clamp(1.8rem,4vw,2.6rem)/1.05 var(--display);letter-spacing:-.02em}
+.adm-head p{margin:8px 0 0;max-width:56ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
+.panel h2{font:700 1.4rem/1.1 var(--display);margin-bottom:18px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fgrid .full{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:12px 28px}
+.checks label{display:flex;align-items:center;gap:10px;font-weight:500}
+.form-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.err{margin:12px 0 0;color:var(--danger);font-weight:500}
+#msg{min-height:1.6em;margin:16px 0 0;color:var(--muted)}
+#msg.bad{color:var(--danger)}
+.agroup{margin-top:36px}
+.agroup h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:700 1.3rem/1.1 var(--display);padding-bottom:10px;border-bottom:2px solid var(--fg)}
+.agroup h3 span{font:500 .9rem var(--text);color:var(--muted)}
+.arow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.arow .main{min-width:0}
+.arow .title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.arow .title strong{font-weight:700}
+.arow .desc{margin:4px 0 0;color:var(--muted);font-size:.95rem;max-width:62ch}
+.arow .acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.arow .acts label{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500;margin-right:6px}
+
+/* Images : photos ou illustrations */
+.thumb,.feat-fig,.photo-prev,.story-fig{overflow:hidden;background:var(--line)}
+.thumb{width:84px;aspect-ratio:1;border-radius:12px}
+.arow .thumb{width:64px;border-radius:10px}
+.feat-fig{aspect-ratio:4/3;border-radius:12px;margin-bottom:14px}
+.story-fig{aspect-ratio:1;max-width:420px;border-radius:14px;margin:0 0 24px}
+.photo-prev{width:120px;aspect-ratio:4/3;border-radius:10px;flex:none}
+.thumb img,.thumb svg,.feat-fig img,.feat-fig svg,.photo-prev img,.photo-prev svg,.story-fig img,.story-fig svg,.art{display:block;width:100%;height:100%;object-fit:cover}
+.photo-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+
+@media (max-width:760px){
+  .sec{padding-block:52px}
+  .hero-shade{background:var(--hero);opacity:.8}
+  .dish{grid-template-columns:68px minmax(0,1fr);gap:12px}
+  .thumb{width:68px}
+  .cat{grid-template-columns:1fr}
+  .story{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .arow{grid-template-columns:64px minmax(0,1fr)}
+  .arow .acts{grid-column:1/-1;justify-content:flex-start}
+  .hero .wrap{padding-block:40px 32px}
+}
+</style>
+
+<div id="accueil"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#accueil">Chez Tantie Adjoua</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#accueil">Accueil</a>
+      <a href="#carte">Le menu</a>
+      <a href="#histoire">Notre histoire</a>
+      <a href="#infos">Infos pratiques</a>
+      <a href="#admin" id="nav-admin" hidden>Administration</a>
+    </nav>
+  </div>
+</header>
+
+<div id="site-view">
+  <div data-view="accueil">
+  <section class="hero">
+    <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1><span>Chez</span> <span>Tantie</span> <span>Adjoua</span></h1>
+      <p class="lead">Cuisine ivoirienne au feu de bois, à Cocody Riviera Palmeraie.</p>
+      <div class="hero-actions">
+        <a class="btn btn-orange" href="#carte">Voir le menu</a>
+        <a class="btn btn-ghost" href="#infos">Réserver une table</a>
+        <p class="status" id="open-status"><span class="dot"></span><span id="open-text">Horaires ci-dessous</span></p>
+      </div>
+    </div>
+    <div class="pagne" aria-hidden="true"></div>
+  </section>
+
+  <section class="sec" id="une" hidden>
+    <div class="wrap">
+      <h2>À la une</h2>
+      <div class="feat" id="feat-root"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2>Le restaurant</h2>
+      <div class="feat">
+        <a class="feat-item tile" href="#carte"><h3>Le menu</h3><p>Entrées, plats, grillades, desserts et boissons.</p></a>
+        <a class="feat-item tile" href="#histoire"><h3>Notre histoire</h3><p>Une marmite, un foyer à charbon et six tables.</p></a>
+        <a class="feat-item tile" href="#infos"><h3>Infos pratiques</h3><p>Adresse, horaires et réservation.</p></a>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section class="sec page" id="carte" data-view="carte" hidden>
+    <div class="wrap">
+      <h1>Le menu</h1>
+      <p class="sub">Prix en francs CFA.</p>
+      <p class="note" id="sync-note" role="status" hidden></p>
+      <div class="chips" id="chips" role="group" aria-label="Aller à une catégorie"></div>
+      <div id="menu-root"></div>
+    </div>
+  </section>
+
+  <section class="sec alt page" id="histoire" data-view="histoire" hidden>
+    <div class="wrap">
+      <h1>Notre histoire</h1>
+      <div class="story">
+        <div>
+          <figure class="story-fig" id="story-fig"></figure>
+          <p class="statement">Le poisson se braise au feu de bois. Le kedjenou mijote deux heures à l’étouffée.</p>
+        </div>
+        <div class="prose">
+          <p>Tantie Adjoua a ouvert sa première cantine à Cocody avec une marmite, un foyer à charbon et six tables. Les voisins venaient pour le garba du midi, puis pour le poisson braisé du soir.</p>
+          <p>La cuisine n’a pas changé. La sauce graine se prépare le matin même, l’attiéké arrive frais chaque jour et le piment se dose à la demande. Dites-nous comment vous l’aimez.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec page" id="infos" data-view="infos" hidden>
+    <div class="wrap">
+      <h1>Infos pratiques</h1>
+      <div class="info">
+        <div>
+          <h3>Nous trouver</h3>
+          <p>Riviera Palmeraie<br>Cocody, Abidjan</p>
+          <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Riviera+Palmeraie+Abidjan" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></p>
+        </div>
+        <div>
+          <h3>Horaires</h3>
+          <div class="hours" id="hours"></div>
+          <p class="muted small" style="margin-top:10px">Heure d’Abidjan (GMT).</p>
+        </div>
+        <div>
+          <h3>Réserver</h3>
+          <p>Appelez-nous pour réserver une table.</p>
+          <p class="tel"><a href="tel:+2250700000000" id="tel-num">+225 07 00 00 00 00</a></p>
+          <button class="btn btn-ghost btn-sm" type="button" id="copy-tel">Copier le numéro</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="admin-view" data-view="admin" hidden>
+  <div class="wrap adm">
+    <div class="adm-head">
+      <div>
+        <h1 class="adm-title">Administration du menu</h1>
+        <p class="muted">Ajoutez, modifiez ou retirez des plats. Les changements s’affichent tout de suite sur le site.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="#accueil">Retour au site</a>
+    </div>
+
+    <div class="panel" id="gate" hidden><p id="gate-text" style="margin:0"></p></div>
+
+    <div id="adm-body" hidden>
+      <form class="panel" id="dish-form" novalidate>
+        <h2 id="form-title">Ajouter un plat</h2>
+        <div class="fgrid">
+          <label><span class="lbl">Nom du plat</span><input type="text" id="f-name" maxlength="80" autocomplete="off" placeholder="Poulet kedjenou"></label>
+          <label><span class="lbl">Catégorie</span><input type="text" id="f-cat" list="cats" maxlength="40" autocomplete="off" placeholder="Plats"></label>
+          <datalist id="cats"></datalist>
+          <label><span class="lbl">Prix en FCFA</span><input type="number" id="f-price" min="0" step="50" inputmode="numeric" placeholder="6500"></label>
+          <div class="checks" style="align-self:end;min-height:44px">
+            <label><input type="checkbox" id="f-avail" checked> Disponible</label>
+            <label><input type="checkbox" id="f-feat"> À la une</label>
+          </div>
+          <label class="full"><span class="lbl">Description</span><textarea id="f-desc" maxlength="300" placeholder="Poulet fermier mijoté à l’étouffée, servi avec attiéké ou riz."></textarea></label>
+          <div class="full">
+            <span class="lbl">Photo du plat</span>
+            <div class="photo-row">
+              <div class="photo-prev" id="f-photo-prev"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="f-photo-pick">Choisir une photo</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="f-photo-clear" hidden>Retirer la photo</button>
+              <input type="file" id="f-photo-file" accept="image/*" hidden>
+            </div>
+            <p class="muted small" id="f-photo-note" style="margin:8px 0 0">Sans photo, une illustration est affichée.</p>
+          </div>
+        </div>
+        <p class="err" id="f-err" role="alert" hidden></p>
+        <div class="form-actions">
+          <button class="btn btn-green" type="submit" id="f-submit">Ajouter le plat</button>
+          <button class="btn btn-ghost" type="button" id="f-cancel" hidden>Annuler</button>
+        </div>
+      </form>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <div class="panel" id="site-photos">
+        <h2>Photos du site</h2>
+        <div class="fgrid">
+          <div>
+            <span class="lbl">Image d’accueil</span>
+            <div class="photo-row">
+              <div class="photo-prev" id="p-hero-prev"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="p-hero-pick">Changer la photo</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="p-hero-clear" hidden>Revenir à l’illustration</button>
+              <input type="file" id="p-hero-file" accept="image/*" hidden>
+            </div>
+          </div>
+          <div>
+            <span class="lbl">Image de « Notre histoire »</span>
+            <div class="photo-row">
+              <div class="photo-prev" id="p-story-prev"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="p-story-pick">Changer la photo</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="p-story-clear" hidden>Revenir à l’illustration</button>
+              <input type="file" id="p-story-file" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+        <p class="muted small" id="p-note" style="margin:14px 0 0"></p>
+      </div>
+      <div id="adm-list"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chez Tantie Adjoua, Abidjan</span>
+    <span class="muted">Cuisine ivoirienne au feu de bois</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $ = function(s, r){ return (r || document).querySelector(s); };
+
+/* ---------- Données de départ (carte d'exemple) ---------- */
+var CATS = ['Entrées','Plats','Grillades','Desserts','Boissons'];
+var RAW = [
+['d01','Entrées','Alloco sauce piment','Bananes plantains frites, oignons et sauce pimentée maison.',1500,0],
+['d02','Entrées','Salade d’avocat et crevettes','Avocat du jour, crevettes décortiquées, citron vert et oignon rouge.',3000,0],
+['d03','Entrées','Soupe de poisson épicée','Bouillon de poisson au gingembre et au piment, servi brûlant.',2500,0],
+['d04','Plats','Poulet kedjenou','Poulet fermier mijoté à l’étouffée avec aubergines et piment, servi avec attiéké ou riz.',6500,1],
+['d05','Plats','Attiéké poisson braisé','Dorade braisée au feu de bois, oignons, tomates, piment et attiéké.',7000,1],
+['d06','Plats','Foutou sauce graine','Foutou banane et sauce graine de palme, viande de bœuf et poisson fumé.',5500,0],
+['d07','Plats','Garba','Thon frit, attiéké, oignons et piment. Le classique du déjeuner.',2500,0],
+['d08','Plats','Riz sauce arachide','Riz blanc et sauce arachide mijotée au poulet.',4500,0],
+['d09','Grillades','Choukouya de mouton','Mouton grillé au charbon, oignons, piment et épices, à la façon des maquis.',7500,1],
+['d10','Grillades','Poulet braisé','Demi-poulet mariné, braisé au feu de bois, avec alloco ou attiéké.',5500,0],
+['d11','Grillades','Brochettes de bœuf','Cinq brochettes marinées, oignons et piment.',3500,0],
+['d12','Grillades','Gambas grillées','Six gambas, beurre à l’ail et citron.',9000,0],
+['d13','Desserts','Bananes flambées','Bananes plantains mûres, rhum et sucre roux.',2500,0],
+['d14','Desserts','Gâteau de manioc à la noix de coco','Gâteau fondant au manioc râpé et à la noix de coco.',2000,0],
+['d15','Desserts','Salade de fruits tropicaux','Ananas, mangue, papaye et fruit de la passion.',2000,0],
+['d16','Boissons','Bissap','Infusion froide de fleurs d’hibiscus, menthe et sucre de canne.',1000,0],
+['d17','Boissons','Jus de gingembre','Gingembre pressé, citron et un peu de sucre.',1000,0],
+['d18','Boissons','Jus d’ananas frais','Pressé à la commande.',1500,0],
+['d19','Boissons','Bière locale 65 cl','Bouteille de 65 cl, bien fraîche.',1500,0],
+['d20','Boissons','Eau minérale','Plate, 1,5 litre.',1000,0]
+];
+var DEFAULTS = RAW.map(function(r, i){
+  return { id:r[0], category:r[1], name:r[2], description:r[3], price:r[4], featured:r[5]===1, available:true, order:(i+1)*10 };
+});
+
+/* ---------- État ---------- */
+var dishes = DEFAULTS.slice();
+var source = 'default';          // 'default' = carte publiée avec la page, 'live' = base de données
+var db = null, isAdmin = false, ready = false;
+var editingId = null, pendingDelete = null;
+var formImage = '', settings = {}, assets = null;
+
+/* ---------- Utilitaires ---------- */
+function h(tag, props){
+  var e = document.createElement(tag), i, k, v, kids = Array.prototype.slice.call(arguments, 2);
+  if (props) for (k in props){
+    v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  (function add(list){
+    for (i = 0; i < list.length; i++){
+      var c = list[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) add(c);
+      else e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+  })(kids);
+  return e;
+}
+function fmtPrice(n){ return new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'; }
+function sortDishes(list){
+  return list.slice().sort(function(a, b){ return (a.order - b.order) || a.name.localeCompare(b.name, 'fr'); });
+}
+function categoriesOf(list){
+  var set = {}; list.forEach(function(d){ set[d.category] = 1; });
+  var known = CATS.filter(function(c){ return set[c]; });
+  var extra = Object.keys(set).filter(function(c){ return CATS.indexOf(c) < 0; }).sort(function(a, b){ return a.localeCompare(b, 'fr'); });
+  return known.concat(extra);
+}
+function normalize(doc){
+  var x = doc.data() || {};
+  if (typeof x.name !== 'string' || !x.name.trim()) return null;
+  return {
+    id: doc.id, name: x.name,
+    description: typeof x.description === 'string' ? x.description : '',
+    price: Number.isFinite(x.price) ? x.price : 0,
+    category: (typeof x.category === 'string' && x.category.trim()) ? x.category : 'Autres',
+    available: x.available !== false, featured: x.featured === true,
+    order: Number.isFinite(x.order) ? x.order : 0,
+    image: (typeof x.image === 'string' && /^[0-9a-f]{32}$/.test(x.image)) ? x.image : ''
+  };
+}
+
+/* ---------- Images : photos ou illustrations ---------- */
+var HEX32 = /^[0-9a-f]{32}$/;
+var PLATE = '<circle cx="60" cy="62" r="46" fill="#F6F1E4"/><circle cx="60" cy="62" r="38" fill="#EAE3D0"/>';
+function skewer(y){
+  var cols = ['#8A4B26','#C0392B','#2E7D32','#A55B2C','#8A4B26'];
+  var s = '<line x1="6" y1="' + y + '" x2="114" y2="' + y + '" stroke="#D8C79A" stroke-width="2.5" stroke-linecap="round"/>';
+  for (var k = 0; k < 5; k++) s += '<rect x="' + (14 + k * 20) + '" y="' + (y - 8) + '" width="17" height="16" rx="5" fill="' + cols[k] + '"/>';
+  return s;
+}
+function artParts(kind, c){
+  c = c || {};
+  var s = '';
+  switch (kind){
+  case 'fish':
+    return ['#0F5132', PLATE +
+      '<ellipse cx="52" cy="58" rx="26" ry="13" fill="#C98A3B"/><path d="M76 58 L94 46 L94 70 Z" fill="#B8742A"/><circle cx="36" cy="55" r="2.2" fill="#2B1A0C"/>' +
+      '<path d="M44 47 L48 69 M54 46 L58 70 M64 47 L67 69" stroke="#6E4217" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="36" cy="88" r="9" fill="#F3E7B8"/><circle cx="47" cy="92" r="7" fill="#EFDFA5"/><circle cx="30" cy="90" r="6" fill="#F6EBC4"/>' +
+      '<circle cx="86" cy="88" r="8" fill="#F2D13B"/><circle cx="86" cy="88" r="5.5" fill="#FBE98A"/>' +
+      '<circle cx="78" cy="30" r="4" fill="#C62828"/><circle cx="87" cy="37" r="3" fill="#2E7D32"/>'];
+  case 'stew':
+    return [c.bg || '#B5471B',
+      '<circle cx="60" cy="62" r="46" fill="#2F2118"/><circle cx="60" cy="62" r="39" fill="#EAE3D0"/><circle cx="60" cy="62" r="33" fill="' + (c.sauce || '#C0501C') + '"/>' +
+      '<ellipse cx="46" cy="52" rx="9" ry="6" fill="#E3B27A" transform="rotate(-20 46 52)"/><ellipse cx="72" cy="68" rx="10" ry="6" fill="#D49A5E" transform="rotate(15 72 68)"/><ellipse cx="52" cy="76" rx="7" ry="5" fill="#E8BE8A"/>' +
+      '<circle cx="68" cy="48" r="3" fill="#C62828"/><circle cx="38" cy="68" r="2.6" fill="#2E7D32"/><circle cx="80" cy="56" r="2.4" fill="#2E7D32"/>' +
+      (c.ball ? '<circle cx="60" cy="62" r="14" fill="#FAF6EA"/><circle cx="56" cy="57" r="4" fill="#FFFFFF" opacity=".7"/>' : '')];
+  case 'grill':
+    return ['#3A2418', '<g transform="rotate(-35 60 60)">' + skewer(34) + skewer(60) + skewer(86) + '</g>'];
+  case 'plantain':
+    [[44,50,-25],[68,46,15],[52,70,-8],[76,68,28],[36,72,10]].forEach(function(p){
+      s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="11" ry="7" fill="#F2B632" stroke="#A8651A" stroke-width="2" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>';
+    });
+    return ['#E9A31B', PLATE + s + '<circle cx="84" cy="48" r="8" fill="#C62828"/><circle cx="81" cy="45" r="2.5" fill="#E57373"/>'];
+  case 'cake':
+    return ['#C2446B', PLATE +
+      '<rect x="34" y="62" width="52" height="20" rx="4" fill="#E8D2A2"/><rect x="34" y="62" width="52" height="7" fill="#FFFFFF"/>' +
+      '<path d="M34 62 Q60 30 86 62 Z" fill="#FBF7EC"/><circle cx="48" cy="56" r="1.8" fill="#E7DCC3"/><circle cx="62" cy="48" r="1.8" fill="#E7DCC3"/><circle cx="73" cy="57" r="1.8" fill="#E7DCC3"/><circle cx="58" cy="58" r="1.8" fill="#E7DCC3"/>'];
+  case 'fruit':
+    return ['#1F6F78', PLATE +
+      '<circle cx="46" cy="54" r="10" fill="#F28C28"/><circle cx="46" cy="54" r="6" fill="#F8B46B"/>' +
+      '<circle cx="70" cy="52" r="10" fill="#F5B82E"/><circle cx="58" cy="74" r="10" fill="#F26B38"/>' +
+      '<circle cx="78" cy="72" r="9" fill="#7CB342"/><circle cx="78" cy="72" r="5" fill="#C5E1A5"/>' +
+      '<circle cx="40" cy="76" r="8" fill="#F7DC4A"/><circle cx="60" cy="60" r="5" fill="#5B2A5A"/><circle cx="59" cy="59" r="1.2" fill="#E8C547"/><circle cx="62" cy="61" r="1.2" fill="#E8C547"/>'];
+  case 'salad':
+    return ['#2F7A3E', PLATE +
+      '<ellipse cx="46" cy="54" rx="15" ry="11" fill="#3F7D20"/><ellipse cx="46" cy="54" rx="12" ry="8.5" fill="#C5DB7A"/><circle cx="46" cy="54" r="4.5" fill="#7A4A22"/>' +
+      '<ellipse cx="76" cy="64" rx="15" ry="11" fill="#3F7D20"/><ellipse cx="76" cy="64" rx="12" ry="8.5" fill="#C5DB7A"/><circle cx="76" cy="64" r="4.5" fill="#7A4A22"/>' +
+      '<path d="M40 82 q10 -14 22 -4" stroke="#F08A6B" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 88 q10 -12 20 -2" stroke="#F4A27F" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="84" cy="40" r="7" fill="#9BC53D"/><circle cx="84" cy="40" r="4.5" fill="#D4E8A0"/>'];
+  case 'drink':
+    return ['#173B4F',
+      '<line x1="68" y1="10" x2="60" y2="72" stroke="#F4EFE3" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M38 28 L82 28 L76 102 L44 102 Z" fill="' + (c.color || '#C45A2B') + '"/>' +
+      '<path d="M38 28 L82 28 L81 40 L39 40 Z" fill="#FFFFFF" opacity=".28"/>' +
+      '<rect x="46" y="52" width="14" height="14" rx="3" fill="#FFFFFF" opacity=".35" transform="rotate(12 53 59)"/><rect x="62" y="68" width="14" height="14" rx="3" fill="#FFFFFF" opacity=".3" transform="rotate(-10 69 75)"/>' +
+      '<path d="M38 28 L82 28 L76 102 L44 102 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="84" cy="30" r="9" fill="#9BC53D"/><circle cx="84" cy="30" r="5.5" fill="#D4E8A0"/>'];
+  case 'pot':
+    return ['#2A1A12',
+      '<path d="M44 34 Q38 24 46 16 Q52 8 46 2 M74 36 Q68 26 76 18" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M26 52 Q26 98 60 98 Q94 98 94 52 Z" fill="#1B1B1B"/><ellipse cx="60" cy="52" rx="36" ry="9" fill="#2E2E2E"/><ellipse cx="60" cy="49" rx="30" ry="6" fill="#3A3A3A"/><circle cx="60" cy="42" r="4" fill="#555555"/>' +
+      '<path d="M30 114 Q26 98 38 90 Q38 104 46 106 Q48 92 60 84 Q62 100 72 102 Q80 94 84 98 Q96 106 90 114 Z" fill="#F57C00"/>' +
+      '<path d="M46 114 Q44 106 52 100 Q54 108 60 108 Q64 102 70 104 Q74 110 70 114 Z" fill="#FFC107"/>'];
+  default:
+    return ['#6B4E2E', PLATE + '<circle cx="50" cy="58" r="12" fill="#D8C79A"/><circle cx="70" cy="66" r="12" fill="#C98A3B"/><circle cx="58" cy="78" r="8" fill="#7CB342"/>'];
+  }
+}
+function kindOf(d){
+  var s = (d.name + ' ' + d.category).toLowerCase();
+  if (/bissap|\bjus\b|bi[eè]re|\beau\b|boisson/.test(s)){
+    var col = /bissap/.test(s) ? '#B3123F' : /gingembre/.test(s) ? '#D9A21B' : /ananas/.test(s) ? '#F2C94C' : /bi[eè]re/.test(s) ? '#D68A1A' : /\beau\b/.test(s) ? '#9AD3F0' : '#C45A2B';
+    return { kind: 'drink', c: { color: col } };
+  }
+  if (/soupe/.test(s)) return { kind: 'stew', c: { bg: '#8A3B12', sauce: '#E0782A' } };
+  if (/poisson|garba|dorade|thon/.test(s)) return { kind: 'fish' };
+  if (/fruit/.test(s)) return { kind: 'fruit' };
+  if (/avocat|salade/.test(s)) return { kind: 'salad' };
+  if (/brochette|choukouya|gambas|brais|grill|mouton/.test(s)) return { kind: 'grill' };
+  if (/alloco|banane|plantain/.test(s)) return { kind: 'plantain' };
+  if (/g[âa]teau|manioc|dessert/.test(s)) return { kind: 'cake' };
+  if (/foutou/.test(s)) return { kind: 'stew', c: { ball: true, bg: '#6B3E1E', sauce: '#B8651F' } };
+  if (/kedjenou|sauce|riz|arachide|poulet|plat/.test(s)) return { kind: 'stew' };
+  return { kind: 'plate' };
+}
+function artSvg(kind, c){
+  var p = artParts(kind, c);
+  return '<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="120" height="120" fill="' + p[0] + '"/>' + p[1] + '</svg>';
+}
+function artKindEl(kind, c){
+  var s = document.createElement('span'); s.className = 'art'; s.innerHTML = artSvg(kind, c); return s;
+}
+function artEl(d){ var k = kindOf(d); return artKindEl(k.kind, k.c); }
+function blobUrl(id){ return '/_blob/' + id; }
+function mediaFor(d, alt){
+  if (d.image && HEX32.test(d.image)){
+    return h('img', { src: blobUrl(d.image), alt: alt || '', loading: 'lazy', onerror: function(){
+      var p = this.parentNode; if (p) p.replaceChildren(artEl(d));
+    } });
+  }
+  return artEl(d);
+}
+function heroSvg(){
+  function nest(kind, c, x, y, s){ return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 120 120">' + artParts(kind, c)[1] + '</svg>'; }
+  return '<svg viewBox="0 0 1200 640" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><rect width="1200" height="640" fill="#0A3D27"/><circle cx="860" cy="310" r="340" fill="#0F4D33"/>' +
+    nest('fish', null, 590, 40, 560) + nest('stew', null, 420, 360, 270) + nest('plantain', null, 990, 380, 240) + '</svg>';
+}
+function renderHero(){
+  var box = $('#hero-art');
+  if (!box) return;
+  var id = settings.heroImage;
+  if (typeof id === 'string' && HEX32.test(id)){
+    box.replaceChildren(h('img', { src: blobUrl(id), alt: '', onerror: function(){ box.innerHTML = heroSvg(); } }));
+  } else box.innerHTML = heroSvg();
+}
+function renderStory(){
+  var f = $('#story-fig');
+  if (!f) return;
+  var id = settings.storyImage;
+  if (typeof id === 'string' && HEX32.test(id)){
+    f.replaceChildren(h('img', { src: blobUrl(id), alt: 'La cuisine de Chez Tantie Adjoua', onerror: function(){ f.replaceChildren(artKindEl('pot')); } }));
+  } else f.replaceChildren(artKindEl('pot'));
+}
+function renderAdminPhotos(){
+  [['hero', 'heroImage', 'fish'], ['story', 'storyImage', 'pot']].forEach(function(t){
+    var prev = $('#p-' + t[0] + '-prev'); if (!prev) return;
+    var id = settings[t[1]], ok = typeof id === 'string' && HEX32.test(id);
+    prev.replaceChildren(ok ? h('img', { src: blobUrl(id), alt: '' }) : artKindEl(t[2]));
+    $('#p-' + t[0] + '-clear').hidden = !ok;
+  });
+}
+
+/* Envoi de photos (réservé aux éditeurs) */
+function toBlob(canvas){ return new Promise(function(res){ canvas.toBlob(res, 'image/jpeg', 0.86); }); }
+async function prepImage(file, maxSide){
+  if (!/^image\//.test(file.type)) throw new Error('type');
+  try {
+    var bmp = await createImageBitmap(file);
+    var k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    var b = await toBlob(c);
+    if (b) return b;
+  } catch (e) {}
+  return file;
+}
+async function uploadPhoto(file, maxSide){
+  if (!assets) throw new Error('assets');
+  var r = await assets.upload(await prepImage(file, maxSide));
+  return r.id;
+}
+function pick(btn, inp, maxSide, done){
+  $(btn).addEventListener('click', function(){ $(inp).click(); });
+  $(inp).addEventListener('change', async function(){
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    setMsg('Envoi de la photo…');
+    try {
+      var id = await uploadPhoto(f, maxSide);
+      var m = await done(id);
+      if (typeof m === 'string') setMsg(m);
+    } catch (e) { setMsg('La photo n’a pas pu être envoyée. Choisissez une image JPG ou PNG.', true); }
+  });
+}
+function setFormImage(id){
+  formImage = id || '';
+  var prev = $('#f-photo-prev'); if (!prev) return;
+  prev.replaceChildren(mediaFor({ image: formImage, name: $('#f-name').value, category: $('#f-cat').value }, ''));
+  $('#f-photo-clear').hidden = !formImage;
+}
+function saveSetting(patch){
+  return write(function(){ return db.doc('site/settings').set(Object.assign({}, settings, patch)); }, 'Photo du site mise à jour.');
+}
+function wirePhotoUI(){
+  var can = !!assets;
+  ['#f-photo-pick', '#p-hero-pick', '#p-story-pick'].forEach(function(s){ $(s).disabled = !can; });
+  var note = can ? '' : 'L’ajout de photos n’est pas disponible avec ce compte.';
+  $('#p-note').textContent = note;
+  $('#f-photo-note').textContent = can ? 'Sans photo, une illustration est affichée.' : note;
+  pick('#f-photo-pick', '#f-photo-file', 1200, function(id){ setFormImage(id); return 'Photo ajoutée. Enregistrez le plat pour la publier.'; });
+  $('#f-photo-clear').addEventListener('click', function(){ setFormImage(''); });
+  pick('#p-hero-pick', '#p-hero-file', 1920, function(id){ return saveSetting({ heroImage: id }); });
+  pick('#p-story-pick', '#p-story-file', 1200, function(id){ return saveSetting({ storyImage: id }); });
+  $('#p-hero-clear').addEventListener('click', function(){ saveSetting({ heroImage: '' }); });
+  $('#p-story-clear').addEventListener('click', function(){ saveSetting({ storyImage: '' }); });
+}
+
+/* ---------- Horaires ---------- */
+var DAYS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+var HOURS = [{o:690,c:1260},{o:690,c:1350},{o:690,c:1350},{o:690,c:1350},{o:690,c:1350},{o:690,c:1440},{o:690,c:1440}];
+function fmtMin(m){
+  if (m === 1440) return 'minuit';
+  var hh = Math.floor(m / 60), mm = m % 60;
+  return hh + 'h' + (mm ? String(mm).padStart(2, '0') : '');
+}
+function openInfo(){
+  var n = new Date(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes(), t = HOURS[d];
+  if (m >= t.o && m < t.c) return { open:true, text:'Ouvert, jusqu’à ' + fmtMin(t.c) };
+  if (m < t.o) return { open:false, text:'Fermé, ouvre à ' + fmtMin(t.o) };
+  return { open:false, text:'Fermé, ouvre demain à ' + fmtMin(HOURS[(d + 1) % 7].o) };
+}
+function renderHours(){
+  var today = new Date().getUTCDay(), root = $('#hours');
+  root.replaceChildren();
+  [1,2,3,4,5,6,0].forEach(function(d){
+    root.append(h('div', { class: d === today ? 'today' : '' },
+      h('span', null, DAYS[d]), h('span', null, fmtMin(HOURS[d].o) + ' – ' + fmtMin(HOURS[d].c))));
+  });
+}
+function renderStatus(){
+  var s = openInfo();
+  $('#open-status').className = 'status' + (s.open ? ' open' : '');
+  $('#open-text').textContent = s.text;
+}
+
+/* ---------- Site public ---------- */
+function dishRow(d){
+  return h('div', { class: 'dish' + (d.available ? '' : ' off') },
+    h('div', { class: 'thumb' }, mediaFor(d, '')),
+    h('div', { class: 'dish-body' },
+      h('div', { class: 'dish-head' },
+        h('span', { class: 'dish-name' }, d.name, d.available ? null : h('span', { class: 'pill' }, 'Épuisé')),
+        h('span', { class: 'leader', 'aria-hidden': 'true' }),
+        h('span', { class: 'price' }, fmtPrice(d.price))),
+      d.description ? h('p', null, d.description) : null));
+}
+function setChip(id){
+  var chips = $('#chips');
+  document.querySelectorAll('.chip').forEach(function(b){
+    var on = b.getAttribute('data-id') === id;
+    b.classList.toggle('on', on);
+    if (on){
+      b.setAttribute('aria-current', 'true');
+      if (chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: Math.max(0, b.offsetLeft - 16) });
+    } else b.removeAttribute('aria-current');
+  });
+}
+function spy(){
+  var page = $('#carte');
+  if (!page || page.hidden) return;
+  var secs = document.querySelectorAll('.cat');
+  if (!secs.length) return;
+  var line = document.querySelector('.top').offsetHeight + 90, cur = secs[0].id;
+  secs.forEach(function(s){ if (s.getBoundingClientRect().top <= line) cur = s.id; });
+  setChip(cur);
+}
+function renderPublic(){
+  var feat = sortDishes(dishes).filter(function(d){ return d.featured && d.available; }).slice(0, 3);
+  var fr = $('#feat-root');
+  fr.replaceChildren();
+  feat.forEach(function(d){
+    fr.append(h('article', { class: 'feat-item' },
+      h('div', { class: 'feat-fig' }, mediaFor(d, d.name)),
+      h('p', { class: 'cat-name' }, d.category),
+      h('h3', null, d.name),
+      d.description ? h('p', null, d.description) : null,
+      h('span', { class: 'price' }, fmtPrice(d.price))));
+  });
+  $('#une').hidden = feat.length === 0;
+
+  var cats = categoriesOf(dishes), chips = $('#chips'), root = $('#menu-root');
+  chips.replaceChildren(); root.replaceChildren();
+  if (!cats.length){
+    chips.hidden = true;
+    root.append(h('p', { class: 'empty' }, 'Le menu est en cours de mise à jour. Revenez bientôt ou appelez-nous.'));
+    return;
+  }
+  chips.hidden = false;
+  cats.forEach(function(c, i){
+    var id = 'cat-' + i;
+    chips.append(h('button', { class: 'chip', type: 'button', 'data-id': id, onclick: function(){
+      setChip(id);
+      var t = document.getElementById(id); if (t) t.scrollIntoView({ block: 'start' });
+    } }, c));
+    root.append(h('section', { class: 'cat', id: id },
+      h('h3', null, c),
+      h('div', null, sortDishes(dishes.filter(function(d){ return d.category === c; })).map(dishRow))));
+  });
+}
+
+/* ---------- Administration ---------- */
+function setMsg(text, bad){
+  var m = $('#msg'); m.textContent = text || ''; m.className = bad ? 'bad' : '';
+}
+function errText(e){
+  var c = e && e.code;
+  if (c === 'invalid_argument') return 'Modification refusée. Votre compte ne peut pas modifier le menu.';
+  if (c === 'quota_exceeded') return 'Limite atteinte. Supprimez des plats avant d’en ajouter.';
+  if (c === 'resource_exhausted') return 'Trop de modifications à la suite. Attendez quelques secondes.';
+  return 'L’enregistrement a échoué. Réessayez.';
+}
+var chain = Promise.resolve();
+function write(fn, okMsg){
+  chain = chain.then(function(){
+    setMsg('Enregistrement…');
+    return Promise.resolve().then(fn).then(function(){ setMsg(okMsg); }, function(e){ setMsg(errText(e), true); });
+  });
+  return chain;
+}
+function col(){ return db.collection('menu'); }
+
+function move(d, dir){
+  var group = sortDishes(dishes.filter(function(x){ return x.category === d.category; }));
+  var i = group.findIndex(function(x){ return x.id === d.id; }), j = i + dir;
+  if (j < 0 || j >= group.length) return;
+  var t = group[i]; group[i] = group[j]; group[j] = t;
+  write(async function(){
+    for (var k = 0; k < group.length; k++){
+      var o = (k + 1) * 10;
+      if (group[k].order !== o) await col().doc(group[k].id).update({ order: o });
+    }
+  }, 'Ordre enregistré.');
+}
+function toggleAvail(d, v){ write(function(){ return col().doc(d.id).update({ available: v }); }, v ? 'Plat marqué disponible.' : 'Plat marqué épuisé.'); }
+function remove(d){ pendingDelete = null; write(function(){ return col().doc(d.id).delete(); }, '« ' + d.name + ' » supprimé.'); renderAdminList(); }
+function seed(){
+  write(async function(){
+    for (var i = 0; i < DEFAULTS.length; i++){
+      var d = DEFAULTS[i];
+      await col().doc(d.id).set({ name:d.name, description:d.description, price:d.price, category:d.category, available:true, featured:d.featured, order:d.order });
+    }
+  }, 'Menu d’exemple chargé.');
+}
+
+function renderAdminList(){
+  var root = $('#adm-list');
+  if (!root || !db) return;
+  var cl = $('#cats'); cl.replaceChildren();
+  CATS.concat(categoriesOf(dishes).filter(function(c){ return CATS.indexOf(c) < 0; })).forEach(function(c){ cl.append(h('option', { value: c })); });
+
+  root.replaceChildren();
+  if (source !== 'live'){ root.append(h('p', { class: 'empty' }, 'Chargement du menu…')); return; }
+  if (!dishes.length){
+    root.append(h('div', { class: 'agroup' },
+      h('p', { class: 'empty' }, 'Le menu est vide. Ajoutez un premier plat avec le formulaire, ou chargez le menu d’exemple.'),
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: seed }, 'Charger le menu d’exemple')));
+    return;
+  }
+  var cats = categoriesOf(dishes);
+  root.append(h('p', { class: 'muted small', style: 'margin:28px 0 0' }, dishes.length + ' plats dans ' + cats.length + ' catégories. Les trois premiers plats « à la une » apparaissent en haut de l’accueil.'));
+  cats.forEach(function(c){
+    var group = sortDishes(dishes.filter(function(d){ return d.category === c; }));
+    root.append(h('section', { class: 'agroup' },
+      h('h3', null, c, h('span', null, group.length + (group.length > 1 ? ' plats' : ' plat'))),
+      group.map(function(d, i){
+        var confirming = pendingDelete === d.id;
+        return h('div', { class: 'arow' },
+          h('div', { class: 'thumb' }, mediaFor(d, '')),
+          h('div', { class: 'main' },
+            h('div', { class: 'title' },
+              h('strong', null, d.name),
+              h('span', { class: 'price' }, fmtPrice(d.price)),
+              d.featured ? h('span', { class: 'pill' }, 'À la une') : null,
+              d.available ? null : h('span', { class: 'pill' }, 'Épuisé')),
+            d.description ? h('p', { class: 'desc' }, d.description) : null),
+          h('div', { class: 'acts' },
+            h('label', null,
+              h('input', { type: 'checkbox', checked: d.available ? true : null, onchange: function(ev){ toggleAvail(d, ev.target.checked); } }),
+              'Disponible'),
+            h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Monter ' + d.name, disabled: i === 0 ? true : null, onclick: function(){ move(d, -1); } }, '↑'),
+            h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Descendre ' + d.name, disabled: i === group.length - 1 ? true : null, onclick: function(){ move(d, 1); } }, '↓'),
+            h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: function(){ startEdit(d); } }, 'Modifier'),
+            confirming
+              ? [h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: function(){ remove(d); } }, 'Confirmer la suppression'),
+                 h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: function(){ pendingDelete = null; renderAdminList(); } }, 'Garder')]
+              : h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: function(){ pendingDelete = d.id; renderAdminList(); } }, 'Supprimer')));
+      })));
+  });
+}
+
+/* Formulaire */
+function resetForm(keepCat){
+  var cat = $('#f-cat').value;
+  $('#dish-form').reset();
+  $('#f-avail').checked = true;
+  if (keepCat) $('#f-cat').value = cat;
+  editingId = null;
+  setFormImage('');
+  $('#form-title').textContent = 'Ajouter un plat';
+  $('#f-submit').textContent = 'Ajouter le plat';
+  $('#f-cancel').hidden = true;
+  $('#f-err').hidden = true;
+}
+function startEdit(d){
+  editingId = d.id;
+  setFormImage(d.image || '');
+  $('#f-name').value = d.name; $('#f-cat').value = d.category; $('#f-price').value = d.price;
+  $('#f-desc').value = d.description; $('#f-avail').checked = d.available; $('#f-feat').checked = d.featured;
+  $('#form-title').textContent = 'Modifier le plat';
+  $('#f-submit').textContent = 'Enregistrer les modifications';
+  $('#f-cancel').hidden = false;
+  $('#f-err').hidden = true;
+  $('#dish-form').scrollIntoView({ block: 'start' });
+  $('#f-name').focus();
+}
+function formError(text, field){
+  var e = $('#f-err'); e.textContent = text; e.hidden = false;
+  if (field) $(field).focus();
+}
+function onSubmit(ev){
+  ev.preventDefault();
+  if (!db) return;
+  var name = $('#f-name').value.trim(), cat = $('#f-cat').value.trim(), desc = $('#f-desc').value.trim();
+  var raw = $('#f-price').value.trim(), price = Number(raw);
+  if (!name) return formError('Indiquez le nom du plat.', '#f-name');
+  if (!cat) return formError('Indiquez une catégorie, par exemple « Plats ».', '#f-cat');
+  if (raw === '' || !Number.isFinite(price) || price < 0) return formError('Indiquez un prix en FCFA, par exemple 6500.', '#f-price');
+  $('#f-err').hidden = true;
+  var body = { name:name, category:cat, description:desc, price:Math.round(price), available:$('#f-avail').checked, featured:$('#f-feat').checked, image:formImage };
+  if (editingId){
+    var id = editingId;
+    write(function(){ return col().doc(id).update(body); }, '« ' + name + ' » mis à jour.');
+    resetForm(false);
+  } else {
+    body.order = Date.now();
+    write(function(){ return col().add(body); }, '« ' + name + ' » ajouté au menu.');
+    resetForm(true);
+    $('#f-name').focus();
+  }
+}
+
+/* ---------- Routage (#admin) ---------- */
+function renderGate(){
+  var gate = $('#gate'), body = $('#adm-body'), txt = $('#gate-text');
+  var msg = null;
+  if (!ready) msg = 'Chargement…';
+  else if (!db) msg = 'La modification du menu n’est pas disponible dans cette vue. Ouvrez le site depuis le lien partagé, connecté à votre compte.';
+  else if (!isAdmin) msg = 'Cet espace est réservé à l’administrateur du site.';
+  gate.hidden = !msg; body.hidden = !!msg;
+  if (msg) txt.textContent = msg; else renderAdminList();
+}
+var VIEWS = ['accueil', 'carte', 'histoire', 'infos', 'admin'];
+function route(){
+  var v = location.hash.slice(1);
+  if (VIEWS.indexOf(v) < 0) v = 'accueil';
+  document.querySelectorAll('[data-view]').forEach(function(el){ el.hidden = el.getAttribute('data-view') !== v; });
+  document.querySelectorAll('.nav a').forEach(function(a){
+    if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (v === 'admin') renderGate();
+  window.scrollTo(0, 0);
+  spy();
+}
+
+/* ---------- Démarrage ---------- */
+window.addEventListener('scroll', spy, { passive: true });
+renderHours(); renderStatus(); renderPublic(); renderHero(); renderStory(); renderAdminPhotos(); setFormImage('');
+setInterval(function(){ renderStatus(); renderHours(); }, 60000);
+
+var topBar = $('.top');
+function setHH(){ document.documentElement.style.setProperty('--hh', topBar.offsetHeight + 'px'); }
+setHH();
+if (window.ResizeObserver) new ResizeObserver(setHH).observe(topBar);
+
+$('#dish-form').addEventListener('submit', onSubmit);
+$('#f-cancel').addEventListener('click', function(){ resetForm(false); });
+window.addEventListener('hashchange', route);
+route();
+
+$('#copy-tel').addEventListener('click', function(){
+  var btn = this, num = $('#tel-num');
+  var ok = function(){ btn.textContent = 'Copié'; setTimeout(function(){ btn.textContent = 'Copier le numéro'; }, 1800); };
+  var fallback = function(){
+    var r = document.createRange(); r.selectNodeContents(num);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    btn.textContent = 'Numéro sélectionné';
+  };
+  try { navigator.clipboard.writeText(num.textContent).then(ok, fallback); } catch (e) { fallback(); }
+});
+
+function syncNote(show){
+  var n = $('#sync-note');
+  n.hidden = !show;
+  if (show) n.textContent = 'Le menu affiché peut ne pas être à jour. Elle se met à jour dès que la connexion revient.';
+}
+
+(async function init(){
+  var claude = window.claude;
+  try { db = claude && claude.use ? await claude.use('db') : null; } catch (e) { db = null; }
+  try {
+    var user = claude && claude.use ? await claude.use('user') : null;
+    isAdmin = user ? !!(await user.canEdit()) : false;
+  } catch (e) { isAdmin = false; }
+  try { assets = claude && claude.use ? await claude.use('assets') : null; } catch (e) { assets = null; }
+  wirePhotoUI();
+  ready = true;
+  $('#nav-admin').hidden = !isAdmin;
+  if (location.hash === '#admin') renderGate();
+  if (!db) return;
+
+  var timer = setTimeout(function(){ syncNote(true); }, 10000);
+  col().onSnapshot(function(snap){
+    if (snap.metadata.fromCache && snap.empty) return;
+    if (!snap.metadata.fromCache){ clearTimeout(timer); syncNote(false); }
+    dishes = snap.docs.map(normalize).filter(Boolean);
+    source = 'live';
+    renderPublic(); spy();
+    if (!$('#admin-view').hidden && isAdmin) renderAdminList();
+  }, function(){
+    clearTimeout(timer); syncNote(true);
+  });
+  db.doc('site/settings').onSnapshot(function(snap){
+    settings = snap.exists ? (snap.data() || {}) : {};
+    renderHero(); renderStory(); renderAdminPhotos();
+  }, function(){});
+})();
+})();
+</script>
+
+</body></html>
